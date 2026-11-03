@@ -92,7 +92,7 @@ def is_number_with_separators(text: str) -> bool:
 
 def extract_potential_compound(text: str, start_pos: int) -> Tuple[str, int]:
     """
-    Extrait un mot potentiellement composé (avec trait d'union ou apostrophe).
+    Extrait un mot potentiellement composé (avec trait d'union, apostrophe ou deux-points).
     
     Args:
         text: Le texte complet
@@ -103,10 +103,10 @@ def extract_potential_compound(text: str, start_pos: int) -> Tuple[str, int]:
     """
     i = start_pos
     
-    # Collecter lettres, traits d'union et apostrophes (incluant apostrophe typographique)
+    # Collecter lettres, traits d'union, apostrophes (incluant apostrophe typographique) et deux-points
     # U+0027 = apostrophe droite '
     # U+2019 = apostrophe typographique '
-    while i < len(text) and (is_latin_letter(text[i]) or text[i] in "-''\u2019"):
+    while i < len(text) and (is_latin_letter(text[i]) or text[i] in "-:''\u2019"):
         i += 1
     
     return text[start_pos:i], i
@@ -225,12 +225,13 @@ def extract_words(text: str, lexicon_words: Optional[Set[str]] = None,
                         if not (is_latin_letter(text[temp_pos]) or text[temp_pos].isdigit()):
                             break
                         
-                        # Extraire le mot (lettres, traits d'union, apostrophes, chiffres, points)
+                        # Extraire le mot (lettres, traits d'union, apostrophes, chiffres, points, deux-points)
                         # Inclure l'apostrophe droite ' et l'apostrophe typographique ' (U+2019)
+                        # Inclure les deux-points : pour les noms composés comme "Sicario: Day of the Soldado"
                         # Inclure les points pour les abréviations comme E. dans "Daniel E. Lieberman"
                         # Nous traiterons les points terminaux lors de la vérification du composé
                         word_start = temp_pos
-                        while temp_pos < len(text) and (is_latin_letter(text[temp_pos]) or text[temp_pos].isdigit() or text[temp_pos] in "-''\u2019"):
+                        while temp_pos < len(text) and (is_latin_letter(text[temp_pos]) or text[temp_pos].isdigit() or text[temp_pos] in "-:''\u2019"):
                             temp_pos += 1
                         
                         # Inclure les points qui suivent immédiatement le mot
